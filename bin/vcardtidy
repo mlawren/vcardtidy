@@ -6,7 +6,7 @@ use Path::Tiny;
 use Text::vCard::Addressbook;
 use Time::Piece;
 
-our $VERSION = 'v1.1.0';
+our $VERSION = 'v1.1.1';
 
 my $opts = optargs(
     comment => 'tidy (normalize) VCARD contact files',
@@ -24,13 +24,6 @@ my $opts = optargs(
             alias   => 'd',
             comment => 'output debugging information to STDERR',
         },
-        regex => {
-            isa      => '--ArrayRef',
-            isa_name => 'REGEX',
-            alias    => 'r',
-            comment  => 'Regular expression to run against $_ first',
-            default  => sub { [] },
-        },
         force => {
             isa     => '--Flag',
             alias   => 'f',
@@ -45,6 +38,13 @@ my $opts = optargs(
             isa     => '--Flag',
             alias   => 'n',
             comment => q{don't modify files, only report errors},
+        },
+        regex => {
+            isa      => '--ArrayRef',
+            isa_name => 's/OLD/NEW/',
+            alias    => 'r',
+            comment  => 'Replacement expression to run first',
+            default  => sub { [] },
         },
         vcard_version => {
             isa     => '--Str',
@@ -66,7 +66,10 @@ my $opts = optargs(
     ],
 );
 
-my $dtstamp = localtime->strftime('%Y-%m-%dT%H%M%SZ');
+my $have_npl = eval { require Number::Phone::Lib; 1 };
+my $dtstamp  = localtime->strftime('%Y-%m-%dT%H%M%SZ');
+
+binmode( STDERR, ':encoding(UTF-8)' ) if $opts->{debug};
 
 my $badcount = 0;
 foreach my $f ( @{ $opts->{files} } ) {
@@ -80,16 +83,17 @@ sub vcardtidy {
     my $opts = shift;
 
     my $data;
-    my $file;
+    my $path;
 
     if ( $opts->{input} eq '-' ) {
         local $/;
         binmode STDIN, ':raw:encoding(UTF-8)';
         $data = <STDIN>;
+        $path = path('-');    # for debug below
     }
     else {
-        $file = path( $opts->{input} );
-        $data = $file->slurp( { binmode => ':raw:encoding(UTF-8)' } );
+        $path = path( $opts->{input} );
+        $data = $path->slurp( { binmode => ':raw:encoding(UTF-8)' } );
     }
 
     my $filtered = $data;
@@ -119,24 +123,16 @@ sub vcardtidy {
         return 0;
     }
 
-    my @vcards = $ab->vcards;
-    if ( 0 == @vcards ) {
+    my $vcards = $ab->vcards;
+    if ( 0 == @$vcards ) {
         warn "$opts->{input}: No cards to tidy!\n";
         return 1;    # not considered an error. TODO If '-' then print?
     }
 
-    foreach my $vcard (@vcards) {
+    foreach my $vcard (@$vcards) {
         my $i = 0;
         my $u = $vcard->get_simple_type('UID') // do {
-            use feature 'state';
-            state @c     = ( 'a' .. 'f', 0 .. 9 );
-            state $len_c = scalar @c;
-            my $uid = join '-', map {
-                join '',
-                  map { $c[ rand($len_c) ] }
-                  @$_
-            } [ 1 .. 8 ], [ 1 .. 4 ], [ 1 .. 4 ], [ 1 .. 4 ], [ 1 .. 12 ];
-
+            my $uid = _new_uid();
             $vcard->add_node( { 'node_type' => 'UID', } )->value($uid);
             warn qq/$opts->{input}: VCARD $i missing UID (set to "$uid")\n/;
             $uid;
@@ -172,6 +168,25 @@ sub vcardtidy {
             }
         }
 
+        if ( my $numbers = $vcard->get('tel') ) {
+            if ($have_npl) {
+                local $SIG{__WARN__} = sub {
+                    warn "$0 $opts->{input}: TEL: @_";
+                };
+                foreach my $entry (@$numbers) {
+                    my $v = $entry->value();
+                    $v || warn("empty entry!\n") && next;
+                    my $num = Number::Phone::Lib->new($v);
+                    ( $num && $num->is_valid )
+                      || warn("invalid: '$v'\n") && next;
+                    my $norm = $num->format_using('NationallyPreferredIntl');
+                    $norm = $num->format() if $norm =~ m/NA/;
+                    $entry->value($norm);
+                }
+            }
+            @$numbers = sort { $a->as_string cmp $b->as_string } @$numbers;
+        }
+
         my $v = $vcard->version;
         if ( not length $v ) {
             $vcard->version( $opts->{vcard_version} );
@@ -185,10 +200,18 @@ sub vcardtidy {
         }
 
         $vcard->REV($dtstamp) unless $opts->{no_rev};
-        $vcard->PRODID("vcardtidy $VERSION");
+
+        my $prodid_old = $vcard->PRODID // 'vcardtidy';
+        $vcard->PRODID("vcardtidy $VERSION") if $prodid_old =~ m/^vcardtidy/;
 
         $i++;
     }
+
+    # Sort cards by FN - in place so the export sees the changed order
+    @$vcards =
+      map  { $_->[0] }
+      sort { $a->[1] cmp $b->[1] || $a->[2] cmp $b->[2] }
+      map  { [ $_, $_->fullname, $_->UID ] } @$vcards;
 
     # Remove duplicate fields
     my $prev = '';
@@ -202,37 +225,49 @@ sub vcardtidy {
     # Fix for multiple categories
     while ( $tidy =~ s/^(CATEGORIES:.*?)\\,/$1,/mg ) { }
 
+    # Ignore changes that only appar in REV and PRODID fields
+    my $data2 = $data;
+    my $tidy2 = $tidy;
+    foreach ( $data2, $tidy2 ) {
+        s/^(REV:).*(\015\012)/$1$2/m;
+        s/^(PRODID:).*(\015\012)/$1$2/m;
+    }
+
+    my $is_diff = $data2 ne $tidy2;
+    my $rewrite = ( ( $opts->{force} // $is_diff ) and not $opts->{nothing} );
+
     if ( $opts->{debug} ) {
-        print STDERR "vcardtidy:\n";
-        _diff( $data, $tidy );
+        print STDERR 'vcardtidy ' . $path->basename . ':';
+        print STDERR $is_diff ? "\n" . _diff( $data, $tidy ) : ' no change';
+        print STDERR "\n";
     }
 
     if ( $opts->{input} eq '-' ) {
         binmode STDOUT, ':raw:encoding(UTF-8)';
-        print $tidy;
+        print( $rewrite ? $tidy : $data );
     }
-    else {
-        my $data2 = $data;
-        $data2 =~ s/^REV:.*\015\012//m;
-        $data2 =~ s/^PRODID:.*\015\012//m;
-
-        my $tidy2 = $tidy;
-        $tidy2 =~ s/^REV:.*\015\012//m;
-        $tidy2 =~ s/^PRODID:.*\015\012//m;
-
-        $file->spew( { binmode => ':raw:encoding(UTF-8)' }, $tidy )
-          unless $opts->{nothing}
-          or ( $data2 eq $tidy2 and not $opts->{force} );
+    elsif ($rewrite) {
+        $path->spew( { binmode => ':raw:encoding(UTF-8)' }, $tidy );
     }
 
     1;
 }
 
+sub _new_uid {
+    use feature 'state';
+    state @c     = ( 'a' .. 'f', 0 .. 9 );
+    state $len_c = scalar @c;
+    join '-', map {
+        join '',
+          map { $c[ rand($len_c) ] }
+          @$_
+    }[ 1 .. 8 ], [ 1 .. 4 ], [ 1 .. 4 ], [ 1 .. 4 ], [ 1 .. 12 ];
+}
+
 sub _diff {
     my ( $t1, $t2 ) = @_;
     require Text::Diff;
-    print STDERR ( Text::Diff::diff( \$t1, \$t2 ) || "(No change)\n" ) =~
-      s/^/    /gmr;
+    Text::Diff::diff( \$t1, \$t2 ) =~ s/^/    /gmr;
 }
 
 __END__
@@ -243,7 +278,7 @@ vcardtidy - normalize the format of VCARD files
 
 =head1 VERSION
 
-v1.1.0 (2026-01-20)
+v1.1.1 (2026-11-13)
 
 =head1 SYNOPSIS
 
@@ -252,7 +287,10 @@ v1.1.0 (2026-01-20)
 =head1 DESCRIPTION
 
 B<vcardtidy> formats VCARD files, using L<Text::vCard::Addressbook> to
-normalize field order and capitalization.
+normalize field order and capitalization. If L<Number::Phone> is
+installed then phone numbers are formatted using the
+L<NationallyPreferredIntl|Number::Phone::Formatter::NationallyPreferredIntl>
+format.
 
 By default B<vcardtidy> acts like a filter, reading from C<stdin> and
 writing to C<stdout>.
@@ -269,28 +307,22 @@ secure backups.
 
 Output debugging statements to STDERR.
 
-=item --regex, -r REGEX
-
-Before tidying, evaluate C<REGEX> replacement expression against the
-input.  Can be used multiple times. To add a NOTE and an additional
-CATEGORY in one go for example:
-
-    $ vcardtidy untidy.vcf \
-       -r 's/^END:VCARD/NOTE:My note\r\nEND:VCARD/m'
-       -r 's/^(CATEGORIES:.*)(\s+)$/\1,NewCategory\2/m'
-
-Tools like sed(1), awk(1) and of course perl(1) are obviously natively
-designed to modify text, in a better way. But C<--regex> ensures that
-you still have a valid VCARD afterwards, allowing you to easily iterate
-while you develop your change.
-
 =item --force, -f
 
-Force a tidy to occur when the N or FN fields are missing, by creating
-them based on the card's UID.
+By default a tidy only occurs when the input is valid and when the the
+content changes reasonably (i.e. ignoring the REV and PRODID fields).
+This flag forces a tidy to occur which can be used for the following:
 
-This flag can also be used to overwrite the VERSION field or ensure the
-the REV field is updated.
+=over
+
+=item * Add missing N or FN fields, based on the card's UID. Handy for
+fixing VCARDs exported from gmail that contain only email addresses.
+
+=item * Overwrite the VERSION field
+
+=item * Ensure the the REV field is updated.
+
+=back
 
 =item --help, -h
 
@@ -304,6 +336,21 @@ Prevent B<vcardtidy> from updating the "REV" timestamp.
 
 Do not write tidied output to files. In filter mode outputs the
 original VCARD.
+
+=item --regex, -r REGEX
+
+Before tidying, evaluate a Perl C<s/old/new/> replacement expression
+against the input.  Can be used multiple times. To add a NOTE and an
+additional CATEGORY in one go for example:
+
+    $ vcardtidy untidy.vcf \
+       -r 's/^END:VCARD/NOTE:My note\r\nEND:VCARD/m'
+       -r 's/^(CATEGORIES:.*)(\s+)$/\1,NewCategory\2/m'
+
+Tools like sed(1), awk(1) and of course perl(1) are obviously natively
+designed to modify text, in a better way. But C<--regex> ensures that
+you still have a valid VCARD afterwards, allowing you to easily iterate
+while you develop your change.
 
 =item --vcard-version, -v VERSION
 
@@ -328,11 +375,11 @@ L<Text::vCard::Addressbook>, L<githook-perltidy>(1)
 
 =head1 AUTHOR
 
-Mark Lawrence E<lt>nomad@null.netE<gt>
+Mark Lawrence E<lt>mark@rekudos.netE<gt>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright 2022-2026 Mark Lawrence <nomad@null.net>
+Copyright 2022-2026 Mark Lawrence <mark@rekudos.net>
 
 This program is free software; you can redistribute it and/or modify it
 under the terms of the GNU General Public License as published by the

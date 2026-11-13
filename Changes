@@ -1,3 +1,19 @@
+v1.1.1 (2026-11-13) TRIAL RELEASE
+
+    API / Behaviour Changes:
+        - Do not overwrite PRODID fields from another provider.
+
+    Improvements:
+        - Put the options in the right order.
+        - Update tidy/no-tidy decision logic and description.
+        - Sort vcards within the addressbook
+        - Format phone numbers using Number::Phone::Lib
+
+    Packaging/Dependencies:
+        - Update copyright email and year.
+        - Add missing MANIFEST.SKIP
+        - Add debian/ directory for building .deb locally
+
 v1.1.0 (2026-01-20) TRIAL RELEASE
 
     API / Behaviour Changes:
