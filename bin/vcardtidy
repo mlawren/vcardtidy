@@ -6,7 +6,7 @@ use Path::Tiny;
 use Text::vCard::Addressbook;
 use Time::Piece;
 
-our $VERSION = 'v1.1.1';
+our $VERSION = 'v1.1.2';
 
 my $opts = optargs(
     comment => 'tidy (normalize) VCARD contact files',
@@ -168,6 +168,9 @@ sub vcardtidy {
             }
         }
 
+        if ( my $cats = $vcard->get('CATEGORIES') ) {
+            $cats->[0]->value( join ',', sort split /,/, $cats->[0]->value() );
+        }
         if ( my $numbers = $vcard->get('tel') ) {
             if ($have_npl) {
                 local $SIG{__WARN__} = sub {
@@ -175,10 +178,15 @@ sub vcardtidy {
                 };
                 foreach my $entry (@$numbers) {
                     my $v = $entry->value();
-                    $v || warn("empty entry!\n") && next;
+                    if ( not $v ) {
+                        warn "empty entry!\n";
+                        next;
+                    }
                     my $num = Number::Phone::Lib->new($v);
-                    ( $num && $num->is_valid )
-                      || warn("invalid: '$v'\n") && next;
+                    if ( not $num or not $num->is_valid ) {
+                        warn "invalid: '$v'\n";
+                        next;
+                    }
                     my $norm = $num->format_using('NationallyPreferredIntl');
                     $norm = $num->format() if $norm =~ m/NA/;
                     $entry->value($norm);
@@ -278,7 +286,7 @@ vcardtidy - normalize the format of VCARD files
 
 =head1 VERSION
 
-v1.1.1 (2026-11-13)
+v1.1.2 (2026-11-26)
 
 =head1 SYNOPSIS
 
