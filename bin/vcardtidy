@@ -178,10 +178,15 @@ sub vcardtidy {
                 };
                 foreach my $entry (@$numbers) {
                     my $v = $entry->value();
-                    $v || warn("empty entry!\n") && next;
+                    if ( not $v ) {
+                        warn "empty entry!\n";
+                        next;
+                    }
                     my $num = Number::Phone::Lib->new($v);
-                    ( $num && $num->is_valid )
-                      || warn("invalid: '$v'\n") && next;
+                    if ( not $num or not $num->is_valid ) {
+                        warn "invalid: '$v'\n";
+                        next;
+                    }
                     my $norm = $num->format_using('NationallyPreferredIntl');
                     $norm = $num->format() if $norm =~ m/NA/;
                     $entry->value($norm);

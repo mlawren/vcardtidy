@@ -4,7 +4,7 @@ v1.1.2 (yyyy-mm-dd)
         - None.
 
     Bug Fixes:
-        - None.
+        - Skip empty and invalid TEL entries instead of merely warning.
 
     New Features:
         - None.
