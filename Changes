@@ -1,13 +1,7 @@
-v1.1.2 (yyyy-mm-dd)
-
-    API / Behaviour Changes:
-        - None.
+v1.1.2 (2026-11-26) TRIAL RELEASE
 
     Bug Fixes:
         - Skip empty and invalid TEL entries instead of merely warning.
-
-    New Features:
-        - None.
 
     Improvements:
         - Sort CATEGORIES
