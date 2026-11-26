@@ -11,9 +11,12 @@ v1.1.2 (yyyy-mm-dd)
 
     Improvements:
         - Sort CATEGORIES
+        - Restructure the test suite into focused files with a shared
+          process-capture harness
 
     Packaging/Dependencies:
         - Add missing debian/changelog file
+        - Add Sys::Cmd test dependency and Devel::Cover develop dependency
 
 v1.1.1 (2026-11-13) TRIAL RELEASE
 

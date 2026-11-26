@@ -16,8 +16,10 @@ on runtime => sub {
 
 on develop => sub {
     requires 'App::githook::perltidy' => 0;
+    requires 'Devel::Cover'           => 0;
 };
 
 on test => sub {
+    test_requires 'Sys::Cmd'  => 0;
     test_requires 'Test2::V0' => 0;
 };

@@ -11,6 +11,7 @@ MYMETA.yml
 Makefile
 blib/
 App-vcardtidy*
+cover_db/
 t/vcardtidy
 tmp/
 
