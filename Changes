@@ -43,7 +43,6 @@ v1.1.1 (2026-11-13) TRIAL RELEASE
     Packaging/Dependencies:
         - Update copyright email and year.
         - Add missing MANIFEST.SKIP
-        - Add debian/ directory for building .deb locally
 
 v1.1.0 (2026-01-20) TRIAL RELEASE
 
