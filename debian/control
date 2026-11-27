@@ -1,0 +1,40 @@
+Source: vcardtidy
+Maintainer: Mark Lawrence <mark@rekudos.net>
+Section: perl
+Build-Depends: debhelper-compat (= 13)
+Build-Depends-Indep: libextutils-makemaker-cpanfile-perl,
+                     libnumber-phone-perl,
+                     liboptargs2-perl (>= 2.0.0),
+                     libpath-tiny-perl,
+                     libsys-cmd-perl,
+                     libtest-simple-perl | libtest2-suite-perl,
+                     libtext-diff-perl,
+                     libtext-vcard-perl,
+                     perl
+Standards-Version: 4.7.4
+Homepage: https://metacpan.org/release/App-vcardtidy
+Rules-Requires-Root: no
+
+Package: vcardtidy
+Architecture: all
+Depends: ${misc:Depends},
+         ${perl:Depends},
+         liboptargs2-perl (>= 2.0.0),
+         libpath-tiny-perl,
+         libnumber-phone-perl,
+         libtext-diff-perl,
+         libtext-vcard-perl
+Recommends: libnumber-phone-perl
+Description: Normalize the format of VCARD files
+  vcardtidy formats VCARD files, using Text::vCard::Addressbook to
+  normalize field order and capitalization.
+  .
+  If Number::Phone::Lib is installed then phone numbers are also
+  formatted using the NationallyPreferredIntl format.
+  .
+  By default vcardtidy acts like a filter, reading from stdin and
+  writing to stdout.
+  .
+  If FILES are specified they are tidied up in place!  Users are
+  encouraged to use a revision control system (e.g. Git) and/or have
+  secure backups.

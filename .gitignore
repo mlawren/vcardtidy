@@ -14,4 +14,8 @@ App-vcardtidy*
 cover_db/
 t/vcardtidy
 tmp/
-debian/
+
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/vcardtidy*
