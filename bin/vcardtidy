@@ -67,7 +67,7 @@ my $opts = optargs(
 );
 
 my $have_npl = eval { require Number::Phone::Lib; 1 };
-my $dtstamp  = localtime->strftime('%Y-%m-%dT%H%M%SZ');
+my $dtstamp  = gmtime->strftime('%Y-%m-%dT%H%M%SZ');
 
 binmode( STDERR, ':encoding(UTF-8)' ) if $opts->{debug};
 
@@ -242,7 +242,7 @@ sub vcardtidy {
     }
 
     my $is_diff = $data2 ne $tidy2;
-    my $rewrite = ( ( $opts->{force} // $is_diff ) and not $opts->{nothing} );
+    my $rewrite = ( ( $opts->{force} || $is_diff ) and not $opts->{nothing} );
 
     if ( $opts->{debug} ) {
         print STDERR 'vcardtidy ' . $path->basename . ':';
@@ -286,7 +286,7 @@ vcardtidy - normalize the format of VCARD files
 
 =head1 VERSION
 
-v1.1.3 (yyyy-mm-dd)
+v1.1.3 (2026-11-30)
 
 =head1 SYNOPSIS
 
