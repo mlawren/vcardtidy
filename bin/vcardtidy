@@ -242,7 +242,7 @@ sub vcardtidy {
     }
 
     my $is_diff = $data2 ne $tidy2;
-    my $rewrite = ( ( $opts->{force} // $is_diff ) and not $opts->{nothing} );
+    my $rewrite = ( ( $opts->{force} || $is_diff ) and not $opts->{nothing} );
 
     if ( $opts->{debug} ) {
         print STDERR 'vcardtidy ' . $path->basename . ':';
