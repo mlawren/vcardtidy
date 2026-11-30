@@ -13,7 +13,7 @@ v1.1.3 (yyyy-mm-dd)
         - None.
 
     Packaging/Dependencies:
-        - None.
+        - Fix broken meta repo/issue URLs
 
 v1.1.2 (2026-11-26) TRIAL RELEASE
 

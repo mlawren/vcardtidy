@@ -23,8 +23,8 @@ WriteMakefile(
         #        },
         resources => {
             bugtracker =>
-              { web => 'https//github.com/mlawren/vcardtidy/issues', },
-            homepage   => 'https//github.com/mlawren/vcardtidy',
+              { web => 'https://github.com/mlawren/vcardtidy/issues', },
+            homepage   => 'https://github.com/mlawren/vcardtidy',
             repository => {
                 type => 'git',
                 url  => 'ssh://git@github.com/mlawren/vcardtidy.git',
