@@ -1,16 +1,7 @@
-v1.1.3 (yyyy-mm-dd)
-
-    API / Behaviour Changes:
-        - None.
+v1.1.3 (2026-11-30) TRIAL RELEASE
 
     Bug Fixes:
         - Generate REV timestamps in UTC instead of localtime
-
-    New Features:
-        - None.
-
-    Improvements:
-        - None.
 
     Packaging/Dependencies:
         - Fix broken meta repo/issue URLs
