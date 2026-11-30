@@ -1,7 +1,8 @@
 Source: vcardtidy
 Maintainer: Mark Lawrence <mark@rekudos.net>
 Section: perl
-Build-Depends: debhelper-compat (= 13)
+Build-Depends: debhelper-compat (= 13),
+               dpkg-dev
 Build-Depends-Indep: libextutils-makemaker-cpanfile-perl,
                      libnumber-phone-perl,
                      liboptargs2-perl (>= 2.0.0),
