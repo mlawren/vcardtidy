@@ -11,7 +11,7 @@ License: GPL-3+
  the Free Software Foundation; either version 3 of the License, or (at
  your option) any later version.
  .
- On Debian systems, the complete text of version 1 of the GNU General
+ On Debian systems, the complete text of version 3 of the GNU General
  Public License can be found in `/usr/share/common-licenses/GPL-3'.
 
 Files: debian/*
@@ -22,5 +22,5 @@ License: GPL-3+
  the Free Software Foundation; either version 3 of the License, or (at
  your option) any later version.
  .
- On Debian systems, the complete text of version 1 of the GNU General
+ On Debian systems, the complete text of version 3 of the GNU General
  Public License can be found in `/usr/share/common-licenses/GPL-3'.
