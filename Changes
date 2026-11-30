@@ -4,7 +4,7 @@ v1.1.3 (yyyy-mm-dd)
         - None.
 
     Bug Fixes:
-        - None.
+        - Generate REV timestamps in UTC instead of localtime
 
     New Features:
         - None.
