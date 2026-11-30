@@ -8,7 +8,7 @@ WriteMakefile(
     NAME       => 'App::vcardtidy',
     ABSTRACT   => 'tidy up VCARD files',
     AUTHOR     => 'Mark Lawrence <mark@rekudos.net>',
-    VERSION    => 'v1.1.2',
+    VERSION    => 'v1.1.3',
     LICENSE    => 'gpl_3',
     EXE_FILES  => ['bin/vcardtidy'],
     test       => { RECURSIVE_TEST_FILES => 1, },
@@ -23,8 +23,8 @@ WriteMakefile(
         #        },
         resources => {
             bugtracker =>
-              { web => 'https//github.com/mlawren/vcardtidy/issues', },
-            homepage   => 'https//github.com/mlawren/vcardtidy',
+              { web => 'https://github.com/mlawren/vcardtidy/issues', },
+            homepage   => 'https://github.com/mlawren/vcardtidy',
             repository => {
                 type => 'git',
                 url  => 'ssh://git@github.com/mlawren/vcardtidy.git',

@@ -1,3 +1,11 @@
+v1.1.3 (2026-11-30) TRIAL RELEASE
+
+    Bug Fixes:
+        - Generate REV timestamps in UTC instead of localtime
+
+    Packaging/Dependencies:
+        - Fix broken meta repo/issue URLs
+
 v1.1.2 (2026-11-26) TRIAL RELEASE
 
     Bug Fixes:
@@ -26,7 +34,6 @@ v1.1.1 (2026-11-13) TRIAL RELEASE
     Packaging/Dependencies:
         - Update copyright email and year.
         - Add missing MANIFEST.SKIP
-        - Add debian/ directory for building .deb locally
 
 v1.1.0 (2026-01-20) TRIAL RELEASE
 

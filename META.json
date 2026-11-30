@@ -52,12 +52,15 @@
    },
    "release_status" : "testing",
    "resources" : {
-      "bugtracker" : {},
+      "bugtracker" : {
+         "web" : "https://github.com/mlawren/vcardtidy/issues"
+      },
+      "homepage" : "https://github.com/mlawren/vcardtidy",
       "repository" : {
          "type" : "git",
          "url" : "ssh://git@github.com/mlawren/vcardtidy.git"
       }
    },
-   "version" : "v1.1.2",
+   "version" : "v1.1.3",
    "x_serialization_backend" : "JSON::PP version 4.16"
 }
