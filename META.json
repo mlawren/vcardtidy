@@ -33,7 +33,7 @@
       },
       "runtime" : {
          "recommends" : {
-            "Number::Phone::Lib" : "0"
+            "Number::Phone::Lib" : "3.9002"
          },
          "requires" : {
             "OptArgs2" : "v2.0.0",
@@ -45,7 +45,7 @@
       },
       "test" : {
          "requires" : {
-            "Sys::Cmd" : "0",
+            "Sys::Cmd" : "v0.986.1",
             "Test2::V0" : "0"
          }
       }
@@ -61,6 +61,6 @@
          "url" : "ssh://git@github.com/mlawren/vcardtidy.git"
       }
    },
-   "version" : "v1.1.3",
+   "version" : "v1.1.4",
    "x_serialization_backend" : "JSON::PP version 4.16"
 }
