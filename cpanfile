@@ -20,6 +20,6 @@ on develop => sub {
 };
 
 on test => sub {
-    test_requires 'Sys::Cmd'  => 0;
+    test_requires 'Sys::Cmd'  => 'v0.986.1';
     test_requires 'Test2::V0' => 0;
 };
