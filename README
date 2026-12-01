@@ -2,7 +2,7 @@ NAME
     vcardtidy - normalize the format of VCARD files
 
 VERSION
-    v1.1.4 (yyyy-mm-dd)
+    v1.1.4 (2026-12-01)
 
 SYNOPSIS
         vcardtidy [FILES...] [OPTIONS...]
