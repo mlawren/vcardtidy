@@ -11,7 +11,7 @@ on runtime => sub {
     requires 'Path::Tiny'               => 0;
     requires 'Text::Diff'               => 0;
     requires 'Text::vCard::Addressbook' => 0;
-    recommends 'Number::Phone::Lib' => 0;
+    recommends 'Number::Phone::Lib' => 3.9002;
 };
 
 on develop => sub {
@@ -20,6 +20,6 @@ on develop => sub {
 };
 
 on test => sub {
-    test_requires 'Sys::Cmd'  => 0;
+    test_requires 'Sys::Cmd'  => 'v0.986.1';
     test_requires 'Test2::V0' => 0;
 };
