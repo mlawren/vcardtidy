@@ -17,6 +17,7 @@ on runtime => sub {
 on develop => sub {
     requires 'App::githook::perltidy' => 0;
     requires 'Devel::Cover'           => 0;
+    requires 'Number::Phone::Lib'     => 3.9002;
 };
 
 on test => sub {

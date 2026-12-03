@@ -13,7 +13,7 @@ v1.1.5 (yyyy-mm-dd)
         - None.
 
     Packaging/Dependencies:
-        - None.
+        - Require Number::Phone in develop dependencies
 
 v1.1.4 (2026-12-01) TRIAL RELEASE
 
