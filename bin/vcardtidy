@@ -6,7 +6,7 @@ use Path::Tiny;
 use Text::vCard::Addressbook;
 use Time::Piece;
 
-our $VERSION = 'v1.1.5';
+our $VERSION = 'v1.1.6';
 
 my $opts = optargs(
     comment => 'tidy (normalize) VCARD contact files',
@@ -290,7 +290,7 @@ vcardtidy - normalize the format of VCARD files
 
 =head1 VERSION
 
-v1.1.5 (2026-12-04)
+v1.1.6 (yyyy-mm-dd)
 
 =head1 SYNOPSIS
 
