@@ -10,7 +10,8 @@ v1.1.5 (yyyy-mm-dd)
         - None.
 
     Improvements:
-        - None.
+        - Deal with Number::Phone::Lib >= 4.0012 erroring on invalid
+          inputs
 
     Packaging/Dependencies:
         - Require Number::Phone in develop dependencies

@@ -182,8 +182,8 @@ sub vcardtidy {
                         warn "empty entry!\n";
                         next;
                     }
-                    my $num = Number::Phone::Lib->new($v);
-                    if ( not $num or not $num->is_valid ) {
+                    my $num = eval { Number::Phone::Lib->new($v) };
+                    if ( $@ or not $num or not $num->is_valid ) {
                         warn "invalid: '$v'\n";
                         next;
                     }
