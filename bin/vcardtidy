@@ -6,7 +6,7 @@ use Path::Tiny;
 use Text::vCard::Addressbook;
 use Time::Piece;
 
-our $VERSION = 'v1.1.4';
+our $VERSION = 'v1.1.5';
 
 my $opts = optargs(
     comment => 'tidy (normalize) VCARD contact files',
@@ -66,8 +66,12 @@ my $opts = optargs(
     ],
 );
 
-my $have_npl = eval { require Number::Phone::Lib; 1 };
-my $dtstamp  = gmtime->strftime('%Y-%m-%dT%H%M%SZ');
+my $have_npl = eval {
+    require Number::Phone::Lib;
+    Number::Phone->VERSION('3.9002');
+    1;
+};
+my $dtstamp = gmtime->strftime('%Y-%m-%dT%H%M%SZ');
 
 binmode( STDERR, ':encoding(UTF-8)' ) if $opts->{debug};
 
@@ -182,8 +186,8 @@ sub vcardtidy {
                         warn "empty entry!\n";
                         next;
                     }
-                    my $num = Number::Phone::Lib->new($v);
-                    if ( not $num or not $num->is_valid ) {
+                    my $num = eval { Number::Phone::Lib->new($v) };
+                    if ( $@ or not $num or not $num->is_valid ) {
                         warn "invalid: '$v'\n";
                         next;
                     }
@@ -286,7 +290,7 @@ vcardtidy - normalize the format of VCARD files
 
 =head1 VERSION
 
-v1.1.4 (2026-12-01)
+v1.1.5 (2026-12-04)
 
 =head1 SYNOPSIS
 

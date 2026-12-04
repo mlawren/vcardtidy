@@ -11,12 +11,13 @@ on runtime => sub {
     requires 'Path::Tiny'               => 0;
     requires 'Text::Diff'               => 0;
     requires 'Text::vCard::Addressbook' => 0;
-    recommends 'Number::Phone::Lib' => 3.9002;
+    recommends 'Number::Phone' => 3.9002;
 };
 
 on develop => sub {
     requires 'App::githook::perltidy' => 0;
     requires 'Devel::Cover'           => 0;
+    requires 'Number::Phone'          => 3.9002;
 };
 
 on test => sub {

@@ -2,7 +2,7 @@ package App::vcardtidy;
 use strict;
 use warnings;
 
-our $VERSION = 'v1.1.4';
+our $VERSION = 'v1.1.5';
 
 1;
 
