@@ -33,7 +33,7 @@
       },
       "runtime" : {
          "recommends" : {
-            "Number::Phone::Lib" : "3.9002"
+            "Number::Phone" : "3.9002"
          },
          "requires" : {
             "OptArgs2" : "v2.0.0",
@@ -50,7 +50,7 @@
          }
       }
    },
-   "release_status" : "testing",
+   "release_status" : "stable",
    "resources" : {
       "bugtracker" : {
          "web" : "https://github.com/mlawren/vcardtidy/issues"
@@ -61,6 +61,6 @@
          "url" : "ssh://git@github.com/mlawren/vcardtidy.git"
       }
    },
-   "version" : "v1.1.4",
+   "version" : "v1.1.5",
    "x_serialization_backend" : "JSON::PP version 4.16"
 }

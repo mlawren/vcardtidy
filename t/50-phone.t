@@ -8,10 +8,10 @@ use FindBin;
 use lib "$FindBin::Bin/lib";
 
 use Test2::V0;
+use Test2::Require::Module 'Number::Phone' => '3.9002';
 use Vcardtidy::Test qw(fixture run_vcardtidy vcf);
 
-skip_all 'Number::Phone::Lib is not installed'
-  unless eval { require Number::Phone::Lib; 1 };
+note( 'Have Number::Phone version ' . Number::Phone->VERSION );
 
 my $phone = run_vcardtidy( input => fixture('phone.vcf'), args => ['-'] );
 is $phone->{exit}, 0, 'phone vCard tidies successfully';
