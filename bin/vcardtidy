@@ -66,8 +66,12 @@ my $opts = optargs(
     ],
 );
 
-my $have_npl = eval { require Number::Phone::Lib; 1 };
-my $dtstamp  = gmtime->strftime('%Y-%m-%dT%H%M%SZ');
+my $have_npl = eval {
+    require Number::Phone::Lib;
+    Number::Phone->VERSION('3.9002');
+    1;
+};
+my $dtstamp = gmtime->strftime('%Y-%m-%dT%H%M%SZ');
 
 binmode( STDERR, ':encoding(UTF-8)' ) if $opts->{debug};
 

@@ -12,6 +12,8 @@ v1.1.5 (yyyy-mm-dd)
     Improvements:
         - Deal with Number::Phone::Lib >= 4.0012 erroring on invalid
           inputs
+        - Properly check for Number::Phone version >= v3.9002 in code
+          and tests and the previous changelog entry.
 
     Packaging/Dependencies:
         - Require Number::Phone (rather than Number::Phone::Lib) in
@@ -21,7 +23,7 @@ v1.1.5 (yyyy-mm-dd)
 v1.1.4 (2026-12-01) TRIAL RELEASE
 
     Packaging/Dependencies:
-        - Set minimum Number::Phone version to 3.9004 as it is
+        - Set minimum Number::Phone version to 3.9002 as it is
           currently the earliest version on CPAN that we pass tests
           with.
         - Set minimum Sys::Cmd (test dependency) version to v0.986.1.
