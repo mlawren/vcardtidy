@@ -31,7 +31,7 @@ WriteMakefile(
                 web  => 'https//github.com/mlawren/vcardtidy',
             }
         },
-        release_status => 'testing',
+        release_status => 'stable',
     },
 );
 

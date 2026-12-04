@@ -1,16 +1,7 @@
-v1.1.5 (yyyy-mm-dd)
-
-    API / Behaviour Changes:
-        - None.
-
-    Bug Fixes:
-        - None.
-
-    New Features:
-        - None.
+v1.1.5 (2026-12-04)
 
     Improvements:
-        - Deal with Number::Phone::Lib >= 4.0012 erroring on invalid
+        - Deal with Number::Phone >= 4.0012 erroring on invalid
           inputs
         - Properly check for Number::Phone version >= v3.9002 in code
           and tests and the previous changelog entry.
